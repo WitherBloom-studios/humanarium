@@ -4,13 +4,15 @@
 const PKN = 3, PKC = [['Steady', 'Smooth and level. Best if moving pictures make you queasy.'], ['Natural', 'A little sway, like real walking.'], ['Wild', 'Every bounce, flip and dance move. Hold on to something.']];
 const Peek = {
   on: 0, phase: '', def: null, slot: 0,
-  /* ---------- the key on the title screen ---------- */
+  /* ---------- the button in the pause menu ---------- */
   best() { let d = 0, at = 0; for (let n = 1; n <= SLOTN; n++) { const s = Slots.read(n); if (s && (s.day || 1) > d) { d = s.day || 1; at = n; } } return { d, at }; },
   ok() { return !!SET.peek || this.best().d > PKN; },
-  title() {
-    const b = this.btn = el('button', 'btn'); b.id = 't-peek'; $('#title .acts').insertBefore(b, $('#title .two3')); const o = this.ok(), d = Math.max(1, this.best().d); if (o && !SET.peek) { SET.peek = 1; Set1.save(); }
-    b.classList.toggle('lock', !o); b.innerHTML = `${icon('eye')}<span>${o ? 'Through their eyes' : 'Through their eyes'}<small>${o ? 'The Tri-Scope is ready' : `Opens when you finish day 3. It is day ${d}.`}</small></span>`; b.setAttribute('aria-label', o ? 'Through their eyes' : 'Through their eyes. Locked until you finish day 3');
-    b.onclick = () => { Snd.start(); if (!this.ok()) { Snd.knock(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; } Snd.tap(); this.choose(); };
+  menu() { // one more line in the pause menu
+    const o = S.day > PKN || this.ok(); if (o && !SET.peek) { SET.peek = 1; Set1.save(); }
+    return [`<span class="pk-m${o ? '' : ' lock'}">${icon('eye')}<span>Through their eyes${o ? '' : `<small>Opens when you finish day 3. It is day ${S.day}.</small>`}</span></span>`, () => { if (o) return this.start(); Snd.knock(); after(.05, openMenu); }];
+  },
+  start() { // save first, then look, then come straight back to the same moment
+    store.set(); try { sessionStorage.setItem('hum-peek', '1'); sessionStorage.setItem('hum-at', JSON.stringify([S.t, S.day])); } catch (e) { } Slots.go(0, 'home');
   },
   /* ---------- the copy of the home ---------- */
   home(def) {
@@ -184,7 +186,7 @@ const Peek = {
   comfort() {
     if (this.busy) return; sheet('Comfort', b => { const draw = () => { b.innerHTML = ''; b.append(el('h3', '', 'How much the view moves')); const g = el('div', 'seg'); PKC.forEach((q, i) => { const e = el('button', i === this.cf() ? 'on' : '', q[0]); e.setAttribute('aria-pressed', i === this.cf()); e.onclick = () => { SET.peekC = i; Set1.save(); Snd.tap(); this.lens(); draw(); }; g.append(e); }); b.append(g, el('p', 'dim', PKC[this.cf()][1]), el('p', 'dim', 'If you ever feel dizzy, look away from the screen for a minute.')); const e = el('button', 'btn', 'Sound and picture settings'); e.onclick = () => { closeSheet(); Set1.open(); }; b.append(e); }; draw(); });
   },
-  leave(quick) { if (this.gone) return; this.gone = 1; closeSheet(); this.root.classList.add('pk-shut'); setTimeout(() => { S = null; G0.mode = 'leave'; AL.off = 0; location.reload(); }, quick ? 330 : 620); }
+  leave(quick) { if (this.gone) return; this.gone = 1; closeSheet(); this.root.classList.add('pk-shut'); setTimeout(() => { S = null; G0.mode = 'leave'; AL.off = 0; try { sessionStorage.setItem('hum-go', 'play'); } catch (e) { } location.reload(); }, quick ? 330 : 620); }
 };
 /* ---------- plugging it in ---------- */
 {
@@ -194,14 +196,15 @@ const Peek = {
   wrap(Music, 'want', b => inn() ? (W.night > .5 ? 'peek' : 'wall') : b()); SONGS.peek = { len: .52, n: 6, key: 220, sc: MIN, lead: 'bell', comp: '......', bass: '1.....', pad: 1, form: 'A-', p: { A: ['5.....|3..2..|1.....|......|6.....|5..3..|2.....|......'.replace(/\s/g, ''), '16141645'], '-': ['', '11661155'] } };
   const say0 = Agent.prototype.say; Agent.prototype.say = function (w, d) { this.raw = w; return say0.call(this, w, d); };
   const cam0 = tickCam, over0 = overlay, think0 = think, new0 = newDay, card0 = card; tickCam = dt => { if (Peek.phase === 'pick') return Peek.camP(dt); if (!inn()) return cam0(dt); try { Peek.cam(dt); } catch (e) { console.error(e); } }; overlay = () => { over0(); if (inn()) Peek.draw(G0.dt || .016); }; think = (h, n) => { if (!Peek.on) think0(h, n); }; card = (...a) => { if (!Peek.on) card0(...a); };
-  newDay = () => { new0(); if (S.day > PKN && !SET.peek) { SET.peek = 1; Set1.save(); } if (S.day > PKN && !S.tips.peek) { S.tips.peek = 1; after(4, function ask() { if (G0.mode !== 'play' || G0.modal || G0.mini || G0.watch || G0.up || BO) return after(6, ask); card(`<div class="eyebrow">A parcel, for me this time</div><h2>The Tri-Scope</h2><p>Three eyepieces. The leaflet says it lets me look out through my human's own eyes. I cannot steer. I can only look.</p><p class="dim">It is on the title screen, under "Through their eyes".</p>`, [['Try it now', () => { store.set(); try { sessionStorage.setItem('hum-peek', '1'); } catch (e) { } Slots.go(0, 'home'); }, 'go'], ['Later', null]]); }); } };
+  newDay = () => { new0(); if (S.day > PKN && !SET.peek) { SET.peek = 1; Set1.save(); } if (S.day > PKN && !S.tips.peek) { S.tips.peek = 1; after(4, function ask() { if (G0.mode !== 'play' || G0.modal || G0.mini || G0.watch || G0.up || BO) return after(6, ask); card(`<div class="eyebrow">A parcel, for me this time</div><h2>The Tri-Scope</h2><p>Three eyepieces. The leaflet says it lets me look out through my human's own eyes. I cannot steer. I can only look.</p><p class="dim">It is in the pause menu, under "Through their eyes".</p>`, [['Try it now', () => Peek.start(), 'go'], ['Later', null]]); }); } };
   wrap(Pad, 'top', b => Peek.on && !$('#sheet').classList.contains('on') && !$('#card').classList.contains('on') ? Peek.root : b()); wrap(Pad, 'back', b => { if (Peek.on && !$('#sheet').classList.contains('on')) return Peek.leave(); b(); });
   addEventListener('keydown', e => { if (!Peek.on || e.repeat || e.target.tagName === 'INPUT') return; if (G0.modal) return; if (e.key === 'Escape') Peek.leave(); else if (e.key === ' ' && Peek.spot && inn()) { e.preventDefault(); Peek.take(); } else if (e.key.toLowerCase() === 'n' && inn()) $('#pk-night').click(); });
   /* a new chapter in the guide */
   Book.T.push(['eyes', 'Eyes', 'eye']); wrap(Book, 'pages', b => {
     if (Book.tab !== 'eyes') return b(); if (!Peek.ok()) return [o => { o.append(el('h3', '', 'Through their eyes'), el('p', 'hand', 'This chapter is empty. I feel it will make sense after day 3.')); }]; const N = Book.per(), H = (o, a, c) => o.append(el('h3', '', `${a}${c ? ` <i>${c}</i>` : ''}`)), P = [];
-    P.push(o => { H(o, 'Through their eyes', `${Peek.sum()}/${Peek.all4()}`); o.append(el('p', 'hand', 'Things I only know because of the Tri-Scope. It is on the title screen.')); D.humans.forEach(d => { const n = Peek.n(d.id); o.append(el('div', 'ms' + (n > 3 ? ' done' : ''), `${icon(n > 3 ? 'check' : 'eye')}<span>${d.name}</span><em>${n}/4</em>`)); }); });
+    P.push(o => { H(o, 'Through their eyes', `${Peek.sum()}/${Peek.all4()}`); o.append(el('p', 'hand', 'Things I only know because of the Tri-Scope. It is in the pause menu.')); D.humans.forEach(d => { const n = Peek.n(d.id); o.append(el('div', 'ms' + (n > 3 ? ' done' : ''), `${icon(n > 3 ? 'check' : 'eye')}<span>${d.name}</span><em>${n}/4</em>`)); }); });
     D.humans.filter(d => Peek.n(d.id)).forEach(d => Book.chunk(Peek.entries(d.id), N).forEach(q => P.push(o => { H(o, d.name, `${Peek.n(d.id)}/4`); Peek.leaf(o, q); }))); Book.chunk(Peek.moments(), 4).forEach(q => P.push(o => { H(o, 'How I look from down there', `${Peek.n('m')}/${Object.keys(D.peekM).length}`); q.forEach(m => o.append(el('div', 'ms' + (m.on ? ' done' : ''), `${icon(m.on ? 'check' : 'eye')}<span><b>${m.n}</b>${m.on ? `<br>${m.t}` : ''}</span>`))); })); return P;
   });
-  if (W.ren) { Peek.title(); let go = 0; try { go = sessionStorage.getItem('hum-peek'); sessionStorage.removeItem('hum-peek'); } catch (e) { } if (go && G0.mode === 'title' && Peek.ok()) Peek.choose(); }
+  if (W.ren) { let go = 0, at = null; try { go = sessionStorage.getItem('hum-peek'); sessionStorage.removeItem('hum-peek'); at = JSON.parse(sessionStorage.getItem('hum-at')); if (!go) sessionStorage.removeItem('hum-at'); } catch (e) { }
+    if (go && G0.mode === 'title' && Peek.ok()) Peek.choose(); else if (at && S && G0.mode === 'play') { S.t = at[0]; S.day = at[1]; hud(); store.set(); } } // back from looking: the same time of the same day
 }

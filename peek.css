@@ -1,14 +1,9 @@
 /* HUMANARIUM: looking through their eyes */
-#t-peek{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;background:#5c5a9c;color:#fffaf0}
-#t-peek small{display:block;font-size:14px;font-weight:700;opacity:.92;line-height:1.2}
-#t-peek span{text-align:left;line-height:1.15}
-#t-peek.lock{background:var(--paper);color:var(--soft)}
-#t-peek.no{animation:pkno .4s}
-@keyframes pkno{25%{translate:-6px 0}50%{translate:6px 0}75%{translate:-3px 0}}
 #peek{position:fixed;inset:0;display:none;pointer-events:none}
 [data-mode=peek] #peek{display:block}
 #peek .bub{z-index:auto}
 #peek button{pointer-events:auto}
+.pk-m{display:flex;align-items:center;justify-content:center;gap:9px}.pk-m .ic{color:#5c5a9c}.dark .pk-m .ic{color:#f2c35a}.pk-m>span{line-height:1.2}.pk-m small{display:block;font-size:14px;font-weight:700}.pk-m.lock{color:var(--soft)}.pk-m.lock .ic{color:inherit}
 /* the lens and the eyelids */
 .pk-vig{position:absolute;inset:0;opacity:0;transition:opacity .6s;background:radial-gradient(ellipse 86% 74% at 50% 47%,transparent 64%,rgba(24,20,38,.45) 90%,rgba(24,20,38,.92) 114%)}
 .pk-in .pk-vig{opacity:1}
@@ -56,9 +51,8 @@
 .pk-row span{flex:1}.pk-row b{display:block}.pk-row small{color:var(--soft);font-size:14px}
 .pk-row.now{outline:3px solid var(--teal);outline-offset:-1px}
 .pk-draw img{object-fit:contain}
-@media (max-height:520px){.pk-dock button{min-height:46px;flex-direction:row;gap:6px;max-width:140px}#pk-cap{bottom:calc(env(safe-area-inset-bottom) + 70px);font-size:16px}#pk-pick{left:auto;right:0;transform:none;width:380px}#pk-note{top:calc(env(safe-area-inset-top) + 14px)}#t-peek small{display:none}}
-@media (max-height:700px) and (orientation:portrait){.acts{gap:7px}.acts .btn{min-height:50px}}
-@media (prefers-reduced-motion:reduce){#pk-spot::before,#t-peek.no{animation:none}}
+@media (max-height:520px){.pk-dock button{min-height:46px;flex-direction:row;gap:6px;max-width:140px}#pk-cap{bottom:calc(env(safe-area-inset-bottom) + 70px);font-size:16px}#pk-pick{left:auto;right:0;transform:none;width:380px}#pk-note{top:calc(env(safe-area-inset-top) + 14px)}}
+@media (prefers-reduced-motion:reduce){#pk-spot::before{animation:none}}
 .tv #pk-pick,.tv .pk-top,.tv .pk-dock,.tv #pk-cap,.tv #pk-note{zoom:var(--z)}
 @media (min-aspect-ratio:1/1) and (min-height:521px){#pk-pick{left:auto;right:4vw;bottom:8vh;transform:none;width:420px}#pk-pick .panel{background:var(--paper);border-radius:24px;padding:18px}}
-@media (max-height:520px){#pk-pick .panel{background:var(--paper);border-radius:22px;padding:12px 14px}#pk-pick{padding-bottom:12px}#title .acts{width:100%;max-width:none;justify-content:center;flex-wrap:wrap;gap:5px 7px}#title .acts .btn{flex:0 0 auto;min-height:46px;font-size:clamp(13px,2.35vw,17px);padding:6px clamp(9px,1.8vw,16px);white-space:nowrap}#title .acts .two3{display:flex;gap:7px}#title .acts .by{flex:0 0 100%;margin:0}}
+@media (max-height:520px){#pk-pick .panel{background:var(--paper);border-radius:22px;padding:12px 14px}#pk-pick{padding-bottom:12px}}
