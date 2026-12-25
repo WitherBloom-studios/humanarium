@@ -30,7 +30,7 @@ const Rooms = {
   },
   wait(id) { const t = wRoom(this.at(id)).type, wall = G0.view === 'wall'; return (t === 'bath' ? rnd(14, 28) : rnd(45, 120)) * (wall ? .45 : 1); },
   tick(dt) {
-    if (!S.wall) return; const F = family(), wall = G0.view === 'wall'; F.forEach(f => {
+    if (!S.wall) return; const F = family(), wall = G0.view === 'wall'; if (!wall && !this.night() && (this.lone = (this.lone || 0) - dt) < 0) { this.lone = 4; const c = S.wall.cur, L = all().filter(a => !a.off && !visitor(a)); if (L.length === 1 && wantsPair(L[0]) && !this.full(c) && !(VIS || BO || G0.mini || G0.watch || G0.photo || G0.up)) { const o = F.filter(f => this.at(f.def) !== c && this.may(f.def, c)); if (o.length) { const f = pick(o), from = this.at(f.def); this.tm[f.def] = this.wait(f.def); this.arrive(f.def, from); this.lone = 20; } } } F.forEach(f => {
       const id = f.def; if (this.tm[id] === undefined) this.tm[id] = rnd(8, 60); if (this.night() && this.bed(id) >= 0 && this.bed(id) !== this.at(id)) this.tm[id] = Math.min(this.tm[id], rnd(.5, 9)); if ((this.tm[id] -= dt) > 0 || this.trips.some(t => t.id === id)) return;
       const from = this.at(id); if (!wall && from === S.wall.cur) return; // somebody in view walks out by itself, see wants()
       const to = this.dest(id); this.tm[id] = this.wait(id); if (to < 0) return; if (wall) { if (this.trips.length < 5 && W.cells) this.send(id, from, to); else this.tm[id] = rnd(1, 4); return; }
