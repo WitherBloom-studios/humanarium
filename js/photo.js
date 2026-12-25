@@ -1,11 +1,11 @@
 /* HUMANARIUM: the camera and the scrapbook */
 'use strict';
-const PK = 'humanarium-photos', PMAX = 24;
+const PK = () => shotKey(SET.slot), PMAX = 24;
 D.shots = [['nap', 'Somebody fast asleep', s => s.some(a => a.pose.includes('leep'))], ['hug', 'A hug', s => s.some(a => ['hug', 'hugDuo'].includes(a.pose))], ['dance', 'Dancing', s => s.some(a => a.pose === 'dance' || a.pose === 'spin')], ['habit', 'A habit only one human has', s => s.some(a => a.kind === 'habit')], ['trick', 'A trick you taught', s => s.some(a => a.kind === 'trick')], ['fight', 'An argument', s => s.some(a => a.kind === 'meet' && a.tone < 0)], ['eat', 'Somebody eating', s => s.some(a => ['eat', 'eatTable', 'yum'].includes(a.pose))], ['three', 'Three humans at once', s => s.length > 2], ['four', 'Four humans at once', s => s.length > 3], ['costume', 'A full costume', s => s.some(a => a.worn > 2)], ['cone', 'The cone', s => s.some(a => a.cone)], ['night', 'A photo at night', () => W.night > .6], ['wave', 'Somebody waving at you', s => s.some(a => a.pose === 'wave')], ['close', 'A real close-up', s => s.some(a => a.big > .42)], ['me', 'You, with a human', s => s.length > 0 && Photo.meIn()]];
 const FILT = [['Plain', 'none'], ['Warm', 'sepia(.28) saturate(1.25) brightness(1.04)'], ['Dreamy', 'saturate(1.35) contrast(.92) brightness(1.1)'], ['Old', 'sepia(.75) contrast(1.05)'], ['Gray', 'grayscale(1) contrast(1.1)']];
 const Photo = {
-  f: 0, list() { try { return JSON.parse(localStorage.getItem(PK)) || []; } catch (e) { return []; } },
-  save(L) { for (;;) { try { localStorage.setItem(PK, JSON.stringify(L)); return true; } catch (e) { if (L.length < 2) return false; L.shift(); } } },
+  f: 0, list() { try { return JSON.parse(localStorage.getItem(PK())) || []; } catch (e) { return []; } },
+  save(L) { for (;;) { try { localStorage.setItem(PK(), JSON.stringify(L)); return true; } catch (e) { if (L.length < 2) return false; L.shift(); } } },
   open() { if (G0.mode !== 'play' || G0.modal || G0.mini || G0.up || G0.view === 'wall') return; if (G0.watch) stopWatch(); G0.photo = 1; G0.table = 0; document.body.dataset.photo = '1'; const a = petOf(); this.aim(a, 10); Snd.tap(); this.look(); if (!S.tips.photo) { S.tips.photo = 1; this.msg('Drag to turn around them. Tap someone else to follow them. Pinch to zoom.'); } },
   close() { G0.photo = 0; this.keeper(true); cam.a = 0; G0.focus = null; delete document.body.dataset.photo; $('#c').style.filter = ''; cam.z = 1; hud(); },
   look() { $('#c').style.filter = FILT[this.f][1] === 'none' ? '' : FILT[this.f][1]; $('#p-filt').textContent = FILT[this.f][0]; },

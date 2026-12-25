@@ -53,3 +53,7 @@ A Witherbloom Studios game. Concept inspired by the "pet human" animations of @p
 - Humans travel between rooms through the tube. A room only ever holds the humans who are really in it.
 - Fixed the flicker around the bottom edge of a room when it is pulled out onto the table.
 - Controller support: left stick moves the alien's hand, A presses and holds, plus shortcuts and a bigger layout on TVs. The list of buttons is in the menu.
+- Any human's "watch with" mission now counts with any other human, and pair scenes happen much more often while a mission needs one.
+- Settings page: separate music and sound volume, bigger text, picture quality for slower phones.
+- Three saved games, each with a backup file that can be moved to another device.
+- A short opening where the crate arrives, then one gentle hint at a time.

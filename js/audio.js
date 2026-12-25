@@ -6,21 +6,23 @@ const Snd = {
     if (this.ctx) { this.ctx.resume(); return; }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     try { this.ctx = new A(); } catch (e) { return; }
-    this.out = this.ctx.createGain(); this.out.gain.value = this.on ? .8 : 0; this.out.connect(this.ctx.destination);
-    this.mus = this.ctx.createGain(); this.mus.gain.value = .32; this.mus.connect(this.out);
+    this.out = this.ctx.createGain(); this.out.connect(this.ctx.destination); this.fx = this.ctx.createGain(); this.fx.connect(this.out);
+    this.mus = this.ctx.createGain(); this.mus.connect(this.out); this.level(1);
     this.next = this.ctx.currentTime + .4; this.step = 0;
   },
-  mute(m) { this.on = !m; if (this.out) this.out.gain.setTargetAtTime(m ? 0 : .8, this.ctx.currentTime, .05); },
+  level(now) { // 70 on the sliders is how it always sounded
+    this.on = SET.on !== false; if (!this.out) return; const t = this.ctx.currentTime, k = v => Math.pow(v / 70, 1.5); [[this.out, this.on ? .8 : 0], [this.fx, k(SET.sfx)], [this.mus, .32 * k(SET.mus)]].forEach(([g, v]) => now ? g.gain.value = v : g.gain.setTargetAtTime(v, t, .04));
+  },
   tone(f, d, o = {}) {
     if (!this.ctx || !this.on) return; const c = this.ctx, t = (o.at || c.currentTime) + (o.delay || 0), v = c.createOscillator(), g = c.createGain();
     v.type = o.type || 'sine'; v.frequency.setValueAtTime(f, t); if (o.to) v.frequency.exponentialRampToValueAtTime(o.to, t + d);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(o.v || .15, t + (o.a || .008)); g.gain.exponentialRampToValueAtTime(.0008, t + d);
-    v.connect(g); g.connect(o.bus || this.out); v.start(t); v.stop(t + d + .05);
+    v.connect(g); g.connect(o.bus || this.fx); v.start(t); v.stop(t + d + .05);
   },
   noise(d, f, v = .1, q = 1) {
     if (!this.ctx || !this.on) return; const c = this.ctx, b = c.createBuffer(1, Math.max(1, c.sampleRate * d), c.sampleRate), a = b.getChannelData(0);
     for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length); const s = c.createBufferSource(), l = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = b; l.type = 'bandpass'; l.frequency.value = f; l.Q.value = q; g.gain.value = v; s.connect(l); l.connect(g); g.connect(this.out); s.start();
+    s.buffer = b; l.type = 'bandpass'; l.frequency.value = f; l.Q.value = q; g.gain.value = v; s.connect(l); l.connect(g); g.connect(this.fx); s.start();
   },
   tap() { this.tone(520, .07, { type: 'triangle', v: .1 }); },
   coin() { this.tone(988, .1, { type: 'triangle', v: .12 }); this.tone(1319, .22, { type: 'triangle', v: .12, delay: .07 }); },
@@ -39,7 +41,7 @@ const Snd = {
   /* tiny human voice */
   chat(n = 4, pitch = 1) { for (let i = 0; i < n; i++) { const f = (330 + Math.random() * 190) * pitch; this.tone(f, .09, { to: f * (.8 + Math.random() * .5), type: 'square', v: .022, delay: i * .1 }); } },
   tick(night) {
-    if (!this.ctx || !this.on || this.ctx.state !== 'running') return;
+    if (!this.ctx || !this.on || !SET.mus || this.ctx.state !== 'running') return;
     const c = this.ctx; if (this.next < c.currentTime - 1) this.next = c.currentTime + .1;
     while (this.next < c.currentTime + .3) {
       const s = this.step++, bar = Math.floor(s / 8) % 8, beat = s % 8, len = night ? .46 : .34;
