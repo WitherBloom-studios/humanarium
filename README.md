@@ -78,7 +78,7 @@ A Witherbloom Studios game. Concept inspired by the "pet human" animations of @p
 - Once everyone lives in the Wall there is no indoor weather, only the weather outside the window.
 
 ### Through their eyes
-- **A new mode on the title screen**, open once day 3 is finished. The alien puts on the Tri-Scope and looks out through a human's own eyes. You cannot steer. You only see what they see.
+- **A new mode in the pause menu**, open once day 3 is finished. Leaving it brings you back to the same moment in your game. The alien puts on the Tri-Scope and looks out through a human's own eyes. You cannot steer. You only see what they see.
 - **Any of the fourteen humans.** Each has four secrets to spot: a drawing hung where the alien cannot see it, a hidden snack, a whispered plan and what it really thinks of you.
 - **Eight things the alien does** that look very different from down there. Some only happen at night.
 - When a ring appears, tap it (or press `Space`) to note what you saw. `N` skips to night or morning, `Esc` leaves.
