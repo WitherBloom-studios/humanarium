@@ -1,10 +1,10 @@
 # HUMANARIUM: MASTER PROJECT AUDIT
 
-**Version:** 1.2
+**Version:** 1.3
 **Date:** December 27, 2026
 **Source audited:** GitHub `WitherBloom-studios/humanarium`, commit `6671b5b` (Dec 26, 2026)
 **Target:** Unreal Engine 5.8 with Blender, faithful 1:1 port, for **Steam (Windows), Google Play (Android) and Xbox**
-**Implementation status:** NOT STARTED, intentionally
+**Implementation status:** APPROVED TO START by the owner, Dec 27, 2026, once the Unreal import test passes. Rule: **audit each part before building that part**
 **Rule:** the original game files are read-only. This document is the only file added.
 
 **How this was checked.** Items marked **[code]** were read or extracted from the source. Items marked **[run]** were confirmed by running the real game in a headless browser. Items marked **[handoff]** come from the earlier ChatGPT handoff and were not re-checked here.
@@ -340,6 +340,7 @@ These are easy to miss in a port because the original function does not show the
 |---|---|---|
 | D-1 | Copy the Wall repair bug, or fix it? | Fix |
 | D-2 | First ending lost if the player quits midway: copy or fix? | Fix: save when it finishes |
+| D-4 | Wait for the whole audit, or build in audited parts? | **DECIDED by the owner, Dec 27, 2026:** build in audited parts (section 12). O-15 must still be complete before any release |
 | D-3 | Release route | **DECIDED by the owner, Dec 27, 2026:** Unreal and Blender, released on Steam, Google Play and Xbox |
 
 ## 10. Asset pipeline test: models do not need rebuilding by hand
@@ -410,8 +411,84 @@ Unreal royalty: 5%, only on lifetime revenue above $1 million per product.
 
 Sources: [Steam Direct](https://partner.steamgames.com/steamdirect), [Steam app fee](https://partner.steamgames.com/doc/gettingstarted/appfee), [Google Play testing rule](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en), [Unreal Android requirements](https://dev.epicgames.com/documentation/en-us/unreal-engine/android-development-requirements-for-unreal-engine), [Xbox GDK plug-ins for Unreal](https://developer.microsoft.com/en-us/games/articles/2026/06/building-xbox-games-with-unreal-engines-new-gdk-plug-ins/), [Unreal license](https://www.unrealengine.com/license).
 
-## 12. Change log
+## 12. Build order and first playable piece
 
+### 12.1 Build order
+
+| # | Part | Audit needed first |
+|---|---|---|
+| 1 | Real Unreal project for Windows, Android and Xbox | Import test |
+| 2 | Toon material, 14 rigged humans, furniture import | Import test |
+| 3 | Game data tables and save system | Done (section 3) |
+| 4 | **First playable piece** (12.2) | Done, below |
+| 5 | Everything else, one system at a time | Each system's event chain (O-03) |
+
+### 12.2 First playable piece: one human in The Box
+
+Scope: Juniper, one room, day and night, walking, Watch, petting, and the first three mysteries (food, water, warm) with refilling and saving. Left out on purpose until later: shop, second room, sleep, friends, escapes, events, visitors, weather, signature habits.
+
+**Room:** 1 cell. Navigation grid is 70 x 30 cells of 0.5 units (the original's units; 1 unit = 100 Unreal units, which makes Juniper 179 tall). Path search is breadth-first, 8 directions, no corner cutting.
+
+**Clock:** a day is 300 seconds. `t` starts at 0.06. Night fades in from 0.66 to 0.76, is full until 0.94, and fades out by 1.0.
+
+**Movement:** top speed 1.55, sneaking 1.15. Wanted speed = min(top, 0.45 + distance left x 1.7), quartered when turned more than 1.1 radians away. Speed eases by dt x 7, turning by 1 - e^(-9 dt).
+
+**What the human does next** (after resting 0.5 to 1.6 seconds), first match wins:
+
+1. **Night** (above 0.6): 80% lie down on the floor and sleep until morning.
+2. **Need below 45** for something it owns, 90% chance: use it. If it is empty, beg for 7 seconds.
+3. **Mystery active**, 68% chance (always the first time): act it out for 11 seconds.
+4. Roll: under 0.42, use owned furniture, unseen uses first (if there is none, continue). Under 0.8, do a quirk for 9 seconds; 70% chance to prefer an unseen one.
+5. Otherwise stand for 2 to 4 seconds.
+
+(The full game also checks friends, pair activities, and signature habits between 3 and 4.)
+
+**Needs in this piece**
+
+| Need | Loss per second | Item | Holds | Use time | Pose | Effect |
+|---|---|---|---|---|---|---|
+| Food | 0.4 | Bottle Cap of Cubes | 3 | 6 s | `eat` | +65, uses 1 |
+| Water | 0.333 | Thimble of Wet | 3 | 4 s | `drink` | +65, uses 1 |
+| Warm | no meter | One Sock | n/a | 9 s | `sockSit` | none |
+
+Loss is multiplied by the human's own rate (Juniper: fun x 1.35 only) and by 0.3 while asleep. At 1 or below, trust drops 0.02 per second.
+
+**Mystery chain**
+
+1. A 5 second delay (`wait`), counted only by day, picks the next unsolved need: food, then water, then warm.
+2. Each Watch of the act gives the next clue, up to 3. At least 1 clue is needed before giving.
+3. Give shows 4 choices: the right one and 3 wrong ones. Food: battery, button, comb. Water: sponge, pepper, button. Warm: ice cube, comb, magnet.
+4. **Wrong:** trust -0.5, that item is crossed out, the mystery continues.
+5. **Right:** zibs = max(10, 24 + (3 - clues) x 8 - wrong tries x 5), trust +5, next delay 14 seconds, the new meter starts at 38, the item appears, the human uses it at once, and the guide page card opens.
+
+**Watch:** takes 3 seconds and stops if the human changes activity. Each activity can be watched once.
+
+| Watched | Zibs |
+|---|---|
+| Mystery clue | 10 (8 once all 3 are found) |
+| New quirk / seen quirk | 20 / 8 |
+| New furniture use / seen use | 18 / 8 |
+| Begging, standing | 2 |
+
+Zibs are multiplied by a home bonus: 1 + 0.07 per item up to 16, + 0.012 per item after. Trust +0.25, except for clues.
+
+**Petting:** 9 second cooldown. Below trust 18 there is a 55% chance it flinches (trust +0.5), otherwise trust +1.2. All trust gains are multiplied by the human's own trust rate.
+
+**Trust levels:** one every 12.01 points: Terrified, Suspicious, Wary, Curious, Tolerates you, Likes you, Fond of you, Adores you, Best friends.
+
+**Quirks available:** wave, wallstare, pushup, yoga, dance, sneeze, handstand, argue, flex, and heart (needs trust 60).
+
+**Tests before moving on**
+- [ ] Clue, give and refill work with mouse, touch and gamepad
+- [ ] First food solve with 1 clue and no mistakes pays 40 zibs; with 3 clues and 1 mistake, 19
+- [ ] Meters fall at the rates above over a timed minute
+- [ ] Quit and reopen: same zibs, trust, items, supply, clues and time of day; needs follow the offline rule
+- [ ] A side-by-side screenshot with the browser game looks right
+- [ ] Runs on Windows and on one Android phone
+
+## 13. Change log
+
+- **1.3, Dec 27, 2026:** Owner approved building in audited parts (D-4). Build order and first playable piece added (section 12).
 - **1.2, Dec 27, 2026:** PC copy confirmed to match. Export test extended to all remaining model groups.
 - **1.1, Dec 27, 2026:** Platforms decided (D-3). Asset export tested through Blender. Sections 10 and 11 added.
 - **1.0, Dec 27, 2026:** Document created from the ChatGPT handoff and a new check of the source. O-01, O-02 (static map) and O-05 completed. Handoff corrected (section 2). Wall repair bug found and confirmed.
