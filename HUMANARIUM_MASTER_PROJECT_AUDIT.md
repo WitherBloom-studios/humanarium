@@ -1,6 +1,6 @@
 # HUMANARIUM: MASTER PROJECT AUDIT
 
-**Version:** 1.1
+**Version:** 1.2
 **Date:** December 27, 2026
 **Source audited:** GitHub `WitherBloom-studios/humanarium`, commit `6671b5b` (Dec 26, 2026)
 **Target:** Unreal Engine 5.8 with Blender, faithful 1:1 port, for **Steam (Windows), Google Play (Android) and Xbox**
@@ -9,7 +9,7 @@
 
 **How this was checked.** Items marked **[code]** were read or extracted from the source. Items marked **[run]** were confirmed by running the real game in a headless browser. Items marked **[handoff]** come from the earlier ChatGPT handoff and were not re-checked here.
 
-> **Not yet confirmed:** that `D:\Humanarium` on the PC is identical to the GitHub copy audited here.
+> **Confirmed Dec 27, 2026:** GitHub Desktop shows `D:\Humanarium` on `main` with no changed game files. The only differences are four new text notes from the earlier audit (`save-field-*.txt`, `save-lifecycle-check.txt`).
 
 ---
 
@@ -24,7 +24,7 @@
 | O-05 `cover.jpg` and `icon.png` | **COMPLETE** | Section 6 |
 | O-06 Browser replacement map | PARTIAL | Section 7 adds save, reload and session behavior |
 | O-07 Unreal architecture | NOT FINALIZED | Constraints from O-01 and O-02 in section 8 |
-| O-08 Asset inventory | PARTIAL | 196 item models and 14 humans exported and measured (section 10). Alien, rooms, scenery, clothes, park and effects still to do |
+| O-08 Asset inventory | PARTIAL | All model groups exported and measured (section 10). Particles, screen effects, UI art and other neighbors' looks still to list |
 | O-09 Animation and pose inventory | PARTIAL | All 124 poses can be sampled; 3 baked and opened in Blender (section 10) |
 | O-10 Sound and music inventory | PARTIAL | 16 songs, not 15 |
 | O-11 Controls | PARTIAL | |
@@ -361,7 +361,29 @@ Tested Dec 27, 2026 with throwaway exports. No assets were added to the project.
 - **Humans:** join the separate parts into one skinned mesh with a 17-bone skeleton, and make lighter versions for Android. Up to 14 can share a Wall room.
 - **Toon look:** the original uses a stepped light ramp that does not export. It must be recreated once as an Unreal master material.
 - **Poses that react to the world** (walking speed, holding, looking, sitting) need Unreal animation logic as well as baked clips.
-- **Not tested yet:** the alien, rooms, the Wall, scenery, clothes, the park, walk locations, particles, and import into Unreal itself.
+- **Not tested yet:** particles and glow sprites (they do not export as models and need Niagara), pictures drawn in code, trip minigame pieces that appear during play, and import into Unreal itself.
+
+### Second test: everything else
+
+| Group | Exported | Triangles |
+|---|---|---|
+| Alien | yes | 30,024 in 26 parts |
+| Habitat, tiers 0 to 3 at full size | 4 of 4 | 7,580 / 12,039 / 19,059 / 23,966 |
+| Living room around the habitat (`deskG`) | yes | 57,120 (includes weather effects) |
+| View outside the window | yes | 30,092 |
+| Wall, bedroom, one Wall room | yes | 37,180 / 28,414 / 6,864 |
+| Security at top level | yes | 11,500 |
+| Breakout damage | 4 of 4 | up to 2,084. `boost` and `bounce` have no damage art in the original |
+| Clothes, each worn by Juniper | 66 of 66 | up to 22,712 for the whole human |
+| Pets | 12 of 12 | up to 3,588 |
+| Food dishes | 23 of 23 | up to 312 |
+| Neighbor visit, park | 2 of 2 | 17,674 / 50,130 |
+| Walks: kitchen, garden, couch, attic | 4 of 4 | 20,420 / 27,136 / 13,760 / 11,522 |
+| Trips: beach, picnic, camp | 3 of 3 | 37,596 / 19,312 / 10,398 |
+
+All 138 files opened in Blender. The validator reported only an instancing extension that it does not check (Blender reads it).
+
+**Android budget:** a busy Wall room with 14 humans is roughly 240,000 triangles of humans alone, in over 600 separate parts. Joining parts and making lighter humans matters more than anything else for phones.
 
 **Pipeline:** running game -> GLB -> Blender (join, rig, light versions) -> Unreal 5.8.
 
@@ -390,6 +412,7 @@ Sources: [Steam Direct](https://partner.steamgames.com/steamdirect), [Steam app 
 
 ## 12. Change log
 
+- **1.2, Dec 27, 2026:** PC copy confirmed to match. Export test extended to all remaining model groups.
 - **1.1, Dec 27, 2026:** Platforms decided (D-3). Asset export tested through Blender. Sections 10 and 11 added.
 - **1.0, Dec 27, 2026:** Document created from the ChatGPT handoff and a new check of the source. O-01, O-02 (static map) and O-05 completed. Handoff corrected (section 2). Wall repair bug found and confirmed.
 
