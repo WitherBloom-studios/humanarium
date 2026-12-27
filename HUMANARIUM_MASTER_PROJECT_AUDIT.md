@@ -1,9 +1,9 @@
 # HUMANARIUM: MASTER PROJECT AUDIT
 
-**Version:** 1.0 (first repository-backed version)
+**Version:** 1.1
 **Date:** December 27, 2026
 **Source audited:** GitHub `WitherBloom-studios/humanarium`, commit `6671b5b` (Dec 26, 2026)
-**Target:** Unreal Engine 5.8, faithful 1:1 port
+**Target:** Unreal Engine 5.8 with Blender, faithful 1:1 port, for **Steam (Windows), Google Play (Android) and Xbox**
 **Implementation status:** NOT STARTED, intentionally
 **Rule:** the original game files are read-only. This document is the only file added.
 
@@ -24,8 +24,8 @@
 | O-05 `cover.jpg` and `icon.png` | **COMPLETE** | Section 6 |
 | O-06 Browser replacement map | PARTIAL | Section 7 adds save, reload and session behavior |
 | O-07 Unreal architecture | NOT FINALIZED | Constraints from O-01 and O-02 in section 8 |
-| O-08 Asset inventory | PARTIAL | Counts in section 5 |
-| O-09 Animation and pose inventory | PARTIAL | 124 poses and 24 faces counted, not yet described |
+| O-08 Asset inventory | PARTIAL | 196 item models and 14 humans exported and measured (section 10). Alien, rooms, scenery, clothes, park and effects still to do |
+| O-09 Animation and pose inventory | PARTIAL | All 124 poses can be sampled; 3 baked and opened in Blender (section 10) |
 | O-10 Sound and music inventory | PARTIAL | 16 songs, not 15 |
 | O-11 Controls | PARTIAL | |
 | O-12 Progression map | PARTIAL | Ending gates done |
@@ -340,10 +340,57 @@ These are easy to miss in a port because the original function does not show the
 |---|---|---|
 | D-1 | Copy the Wall repair bug, or fix it? | Fix |
 | D-2 | First ending lost if the player quits midway: copy or fix? | Fix: save when it finishes |
-| D-3 | Release route: Unreal port first, or package the existing game for desktop first? | Package first (see the chat summary) |
+| D-3 | Release route | **DECIDED by the owner, Dec 27, 2026:** Unreal and Blender, released on Steam, Google Play and Xbox |
 
-## 10. Change log
+## 10. Asset pipeline test: models do not need rebuilding by hand
 
+Tested Dec 27, 2026 with throwaway exports. No assets were added to the project.
+
+| Test | Result |
+|---|---|
+| Item models (`G`) exported from the running game to GLB | 196 of 196 |
+| Humans exported | 14 of 14 |
+| glTF validator | 0 errors, 0 warnings across 210 files |
+| Opened in Blender 5.3.1 | 210 of 210. Colors arrive; 81 files also carry baked shading as vertex color |
+| Poses run for 2 seconds each and sampled | 124 of 124 without errors |
+| Poses baked to keyframes and opened in Blender | 3 tried (walk, wave, dance), 3 worked |
+
+**Sizes:** items have a median of about 1,100 triangles (largest 9,028). Humans have 15,000 to 20,600 triangles in 41 to 53 separate parts with 17 joints.
+
+**Work still needed on each kind of asset**
+- **Humans:** join the separate parts into one skinned mesh with a 17-bone skeleton, and make lighter versions for Android. Up to 14 can share a Wall room.
+- **Toon look:** the original uses a stepped light ramp that does not export. It must be recreated once as an Unreal master material.
+- **Poses that react to the world** (walking speed, holding, looking, sitting) need Unreal animation logic as well as baked clips.
+- **Not tested yet:** the alien, rooms, the Wall, scenery, clothes, the park, walk locations, particles, and import into Unreal itself.
+
+**Pipeline:** running game -> GLB -> Blender (join, rig, light versions) -> Unreal 5.8.
+
+## 11. Target platforms
+
+| | Steam (Windows) | Google Play (Android) | Xbox |
+|---|---|---|---|
+| Account | Steamworks | Play Console | Xbox developer program (ID@Xbox), needs approval |
+| Fee | $100 per game, recoupable after $1,000 revenue | $25 once | None |
+| Waiting | Public "coming soon" page for at least 2 weeks | Personal accounts made after Nov 13, 2023: 12 testers for 14 days in a row | Concept approval, then certification |
+| Unreal 5.8 | Standard | Android 8 or newer, 64-bit Arm; SDK target 35, NDK r27c | Microsoft GDK plug-ins ship with 5.8. Console packaging requirements still to be confirmed |
+| Input | Mouse, keyboard, gamepad | Touch | Gamepad |
+
+Unreal royalty: 5%, only on lifetime revenue above $1 million per product.
+
+**What this means for the design**
+1. **Android sets the performance budget.** Build with the mobile renderer in mind from day one, without relying on Lumen or Nanite.
+2. **Three input methods from the start.** The original already supports mouse, touch and gamepad, so O-11 must cover all three.
+3. **Two screen shapes.** The original has separate portrait and landscape cameras and layouts. Both must be kept for phones.
+4. **Saves need a platform layer:** Steam Cloud, Android storage and Xbox accounts. Backup files and photo sharing differ on each.
+5. **Release order:** Windows first, then Android, then Xbox. Recommended because Windows is the quickest to test.
+
+**Still to confirm:** Google Play's current target API rule, Xbox certification requirements, and age ratings.
+
+Sources: [Steam Direct](https://partner.steamgames.com/steamdirect), [Steam app fee](https://partner.steamgames.com/doc/gettingstarted/appfee), [Google Play testing rule](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en), [Unreal Android requirements](https://dev.epicgames.com/documentation/en-us/unreal-engine/android-development-requirements-for-unreal-engine), [Xbox GDK plug-ins for Unreal](https://developer.microsoft.com/en-us/games/articles/2026/06/building-xbox-games-with-unreal-engines-new-gdk-plug-ins/), [Unreal license](https://www.unrealengine.com/license).
+
+## 12. Change log
+
+- **1.1, Dec 27, 2026:** Platforms decided (D-3). Asset export tested through Blender. Sections 10 and 11 added.
 - **1.0, Dec 27, 2026:** Document created from the ChatGPT handoff and a new check of the source. O-01, O-02 (static map) and O-05 completed. Handoff corrected (section 2). Wall repair bug found and confirmed.
 
 ---
