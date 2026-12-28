@@ -1,6 +1,6 @@
 # HUMANARIUM: MASTER PROJECT AUDIT
 
-**Version:** 1.4
+**Version:** 1.5
 **Date:** December 27, 2026
 **Source audited:** GitHub `WitherBloom-studios/humanarium`, commit `6671b5b` (Dec 26, 2026)
 **Target:** Unreal Engine 5.8 with Blender, faithful 1:1 port, for **Steam (Windows), Google Play (Android) and Xbox**
@@ -406,6 +406,17 @@ Done Dec 28, 2026 in the throwaway project `HumanariumTest`.
 
 **Tools on the PC:** Visual Studio 2026 with C++ game tools and the Windows SDK are installed; the compiler version still needs a test build. Android Studio, SDK, NDK, Unreal's Android support and command-line Git were not found. None of these stop the Windows version from starting.
 
+### Asset packs made (Dec 28, 2026)
+
+Two packs, checked with the glTF validator (0 errors) and by eye in Blender. Not yet imported into Unreal.
+
+- **Humanarium_Characters:** 14 humans on one shared 32-bone skeleton, each matching the original's body to within rounding in three test poses. 21 facial expressions plus blink, talk and dirt as morph targets. 124 looping animations (92 repeat exactly, 32 blended at the end). 19 hand props. `animations.json` holds lengths, face timing, props and walking speeds.
+- **Humanarium_World:** items, treasures, dishes, pets, every home size, Wall, living room, outside view, walks, trips, visits and the alien.
+
+**Correction:** the first test Juniper lacked the original's `body` joint, which drives lying down, jumping, spinning and squash. The new pack has it and replaces that test file.
+
+**Still to export:** the 66 clothing items as separate pieces, food held while eating, moving parts of rides and toys, the alien's animation. Still to make in Unreal: weather, particles, glow, hair sway, looking at things, lighter phone versions.
+
 ## 11. Target platforms
 
 | | Steam (Windows) | Google Play (Android) | Xbox |
@@ -506,6 +517,7 @@ Zibs are multiplied by a home bonus: 1 + 0.07 per item up to 16, + 0.012 per ite
 
 ## 13. Change log
 
+- **1.5, Dec 28, 2026:** All humans, expressions, animations and world models packed for Unreal.
 - **1.4, Dec 28, 2026:** Unreal import test passed. Import rules and PC tool check added.
 - **1.3, Dec 27, 2026:** Owner approved building in audited parts (D-4). Build order and first playable piece added (section 12).
 - **1.2, Dec 27, 2026:** PC copy confirmed to match. Export test extended to all remaining model groups.
