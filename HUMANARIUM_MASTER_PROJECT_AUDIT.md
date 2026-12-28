@@ -1,6 +1,6 @@
 # HUMANARIUM: MASTER PROJECT AUDIT
 
-**Version:** 1.6
+**Version:** 1.7
 **Date:** December 27, 2026
 **Source audited:** GitHub `WitherBloom-studios/humanarium`, commit `6671b5b` (Dec 26, 2026)
 **Target:** Unreal Engine 5.8 with Blender, faithful 1:1 port, for **Steam (Windows), Google Play (Android) and Xbox**
@@ -338,8 +338,9 @@ These are easy to miss in a port because the original function does not show the
 
 | # | Question | Recommendation |
 |---|---|---|
-| D-1 | Copy the Wall repair bug, or fix it? | Fix |
-| D-2 | First ending lost if the player quits midway: copy or fix? | Fix: save when it finishes |
+| D-1 | Copy the Wall repair bug, or fix it? | **DECIDED by the owner, Dec 28, 2026:** fix |
+| D-2 | First ending lost if the player quits midway: copy or fix? | **DECIDED by the owner, Dec 28, 2026:** fix, save when it finishes. Everything else must match the original exactly |
+| D-5 | Test after each part, or port everything first? | **DECIDED by the owner, Dec 28, 2026:** port everything, then one full test |
 | D-4 | Wait for the whole audit, or build in audited parts? | **DECIDED by the owner, Dec 27, 2026:** build in audited parts (section 12). O-15 must still be complete before any release |
 | D-3 | Release route | **DECIDED by the owner, Dec 27, 2026:** Unreal and Blender, released on Steam, Google Play and Xbox |
 
@@ -521,6 +522,7 @@ Zibs are multiplied by a home bonus: 1 + 0.07 per item up to 16, + 0.012 per ite
 
 ## 13. Change log
 
+- **1.7, Dec 28, 2026:** Owner approved both bug fixes and chose to port everything before the full test.
 - **1.6, Dec 28, 2026:** Audio, UI art, data and text packed. Juniper walks in the real project.
 - **1.5, Dec 28, 2026:** All humans, expressions, animations and world models packed for Unreal.
 - **1.4, Dec 28, 2026:** Unreal import test passed. Import rules and PC tool check added.
