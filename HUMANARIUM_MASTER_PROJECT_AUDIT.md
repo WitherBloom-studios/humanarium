@@ -1,6 +1,6 @@
 # HUMANARIUM: MASTER PROJECT AUDIT
 
-**Version:** 1.7
+**Version:** 1.8
 **Date:** December 27, 2026
 **Source audited:** GitHub `WitherBloom-studios/humanarium`, commit `6671b5b` (Dec 26, 2026)
 **Target:** Unreal Engine 5.8 with Blender, faithful 1:1 port, for **Steam (Windows), Google Play (Android) and Xbox**
@@ -420,7 +420,11 @@ Two packs, checked with the glTF validator (0 errors) and by eye in Blender. Not
 
 **In Unreal:** on Dec 28, 2026 the owner confirmed Juniper walking in the box in the real project. Next: the rest of 12.2.
 
-**Still to export:** the 66 clothing items as separate pieces, food held while eating, moving parts of rides and toys, the alien's animation. Still to make in Unreal: weather, particles, glow, hair sway, looking at things, lighter phone versions.
+- **Humanarium_Outfits:** every clothing item as mix-and-match pieces with the original's recoloring, 14 bodies, and the alien with named parts, 12 expressions and hands. 560 random outfits rebuilt from the pieces all matched the original.
+
+**Port status, Dec 28, 2026 (reported by the PC session, not checked here):** all systems ported and self-played to the first ending. Missing: dress-up menu, alien movement, Android and Xbox builds, vibration, Big Bed for Two, visible security upgrades. Sound, touch and gamepad untested by a person.
+
+**Written before the outfit pack, now exported:** the 66 clothing items as separate pieces, food held while eating, moving parts of rides and toys, the alien's animation. Still to make in Unreal: weather, particles, glow, hair sway, looking at things, lighter phone versions.
 
 ## 11. Target platforms
 
@@ -522,6 +526,7 @@ Zibs are multiplied by a home bonus: 1 + 0.07 per item up to 16, + 0.012 per ite
 
 ## 13. Change log
 
+- **1.8, Dec 28, 2026:** Outfits and alien parts packed. Port status recorded.
 - **1.7, Dec 28, 2026:** Owner approved both bug fixes and chose to port everything before the full test.
 - **1.6, Dec 28, 2026:** Audio, UI art, data and text packed. Juniper walks in the real project.
 - **1.5, Dec 28, 2026:** All humans, expressions, animations and world models packed for Unreal.
