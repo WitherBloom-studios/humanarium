@@ -1,6 +1,6 @@
 # HUMANARIUM: MASTER PROJECT AUDIT
 
-**Version:** 1.5
+**Version:** 1.6
 **Date:** December 27, 2026
 **Source audited:** GitHub `WitherBloom-studios/humanarium`, commit `6671b5b` (Dec 26, 2026)
 **Target:** Unreal Engine 5.8 with Blender, faithful 1:1 port, for **Steam (Windows), Google Play (Android) and Xbox**
@@ -26,7 +26,7 @@
 | O-07 Unreal architecture | NOT FINALIZED | Constraints from O-01 and O-02 in section 8 |
 | O-08 Asset inventory | PARTIAL | All model groups exported and measured (section 10). Particles, screen effects, UI art and other neighbors' looks still to list |
 | O-09 Animation and pose inventory | PARTIAL | All 124 poses can be sampled; 3 baked and opened in Blender (section 10) |
-| O-10 Sound and music inventory | PARTIAL | 16 songs, not 15 |
+| O-10 Sound and music inventory | MOSTLY DONE | Every song, effect, voice, ambience and sting recorded to files with original volumes. Trigger list still to finish |
 | O-11 Controls | PARTIAL | |
 | O-12 Progression map | PARTIAL | Ending gates done |
 | O-13 Save migration and reconstruction | PARTIAL | Rules in 3.7 and 8 |
@@ -415,6 +415,10 @@ Two packs, checked with the glTF validator (0 errors) and by eye in Blender. Not
 
 **Correction:** the first test Juniper lacked the original's `body` joint, which drives lying down, jumping, spinning and squash. The new pack has it and replaces that test file.
 
+- **Humanarium_Extras:** 16 looping songs, effects, ambience, 22 voice clips for each of 14 humans, 38 icons, 210 menu pictures, every data table from the running game, and every line of text with its source line.
+
+**In Unreal:** on Dec 28, 2026 the owner confirmed Juniper walking in the box in the real project. Next: the rest of 12.2.
+
 **Still to export:** the 66 clothing items as separate pieces, food held while eating, moving parts of rides and toys, the alien's animation. Still to make in Unreal: weather, particles, glow, hair sway, looking at things, lighter phone versions.
 
 ## 11. Target platforms
@@ -517,6 +521,7 @@ Zibs are multiplied by a home bonus: 1 + 0.07 per item up to 16, + 0.012 per ite
 
 ## 13. Change log
 
+- **1.6, Dec 28, 2026:** Audio, UI art, data and text packed. Juniper walks in the real project.
 - **1.5, Dec 28, 2026:** All humans, expressions, animations and world models packed for Unreal.
 - **1.4, Dec 28, 2026:** Unreal import test passed. Import rules and PC tool check added.
 - **1.3, Dec 27, 2026:** Owner approved building in audited parts (D-4). Build order and first playable piece added (section 12).
