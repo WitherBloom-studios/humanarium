@@ -1,6 +1,6 @@
 # HUMANARIUM: MASTER PROJECT AUDIT
 
-**Version:** 1.3
+**Version:** 1.4
 **Date:** December 27, 2026
 **Source audited:** GitHub `WitherBloom-studios/humanarium`, commit `6671b5b` (Dec 26, 2026)
 **Target:** Unreal Engine 5.8 with Blender, faithful 1:1 port, for **Steam (Windows), Google Play (Android) and Xbox**
@@ -362,7 +362,7 @@ Tested Dec 27, 2026 with throwaway exports. No assets were added to the project.
 - **Humans:** join the separate parts into one skinned mesh with a 17-bone skeleton, and make lighter versions for Android. Up to 14 can share a Wall room.
 - **Toon look:** the original uses a stepped light ramp that does not export. It must be recreated once as an Unreal master material.
 - **Poses that react to the world** (walking speed, holding, looking, sitting) need Unreal animation logic as well as baked clips.
-- **Not tested yet:** particles and glow sprites (they do not export as models and need Niagara), pictures drawn in code, trip minigame pieces that appear during play, and import into Unreal itself.
+- **Not tested yet:** particles and glow sprites (they do not export as models and need Niagara), pictures drawn in code, and trip minigame pieces that appear during play.
 
 ### Second test: everything else
 
@@ -387,6 +387,24 @@ All 138 files opened in Blender. The validator reported only an instancing exten
 **Android budget:** a busy Wall room with 14 humans is roughly 240,000 triangles of humans alone, in over 600 separate parts. Joining parts and making lighter humans matters more than anything else for phones.
 
 **Pipeline:** running game -> GLB -> Blender (join, rig, light versions) -> Unreal 5.8.
+
+### Third test: import into Unreal 5.8.4
+
+Done Dec 28, 2026 in the throwaway project `HumanariumTest`.
+
+| Juniper check | Result |
+|---|---|
+| Skeletal mesh, 18 bones, 18,344 triangles, 6 materials, 179.2 units tall | Pass |
+| Walk, wave, dance, 2 seconds each | Pass, all play |
+| Colors | White at first. The owner confirmed she shows color after a new material was applied |
+
+**Rules learned for every import**
+1. Unreal's automatic glTF material did not show vertex colors. Use our own material: vertex color x base color, metallic 0, fully matte.
+2. The exporter writes metallic 0.5. The original is matte, so always set 0.
+3. Turn Nanite off on imported props. It was on by default and its fallback meshes lose detail.
+4. The sofa and three box pieces give "degenerate tangent" warnings. Check their shading.
+
+**Tools on the PC:** Visual Studio 2026 with C++ game tools and the Windows SDK are installed; the compiler version still needs a test build. Android Studio, SDK, NDK, Unreal's Android support and command-line Git were not found. None of these stop the Windows version from starting.
 
 ## 11. Target platforms
 
@@ -488,6 +506,7 @@ Zibs are multiplied by a home bonus: 1 + 0.07 per item up to 16, + 0.012 per ite
 
 ## 13. Change log
 
+- **1.4, Dec 28, 2026:** Unreal import test passed. Import rules and PC tool check added.
 - **1.3, Dec 27, 2026:** Owner approved building in audited parts (D-4). Build order and first playable piece added (section 12).
 - **1.2, Dec 27, 2026:** PC copy confirmed to match. Export test extended to all remaining model groups.
 - **1.1, Dec 27, 2026:** Platforms decided (D-3). Asset export tested through Blender. Sections 10 and 11 added.
