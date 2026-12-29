@@ -29,3 +29,7 @@ It starts in an empty cardboard box. Watch what it does, work out what it needs,
 Computer keys: `W` or `Space` watch, `G` give, `B` guide, `S` shop, `H` habitat. Drag to look around, scroll to zoom.
 
 The game saves by itself in your browser.
+
+## Play stats
+
+The online version sends anonymous play stats (such as which day you reached, and errors) to PostHog, so we can fix the parts where players get stuck. It never sends the names you type, uses no cookies, and keeps no ID between visits. Turn it off any time in **Settings > Share play stats**.
